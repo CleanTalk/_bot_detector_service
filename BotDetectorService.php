@@ -60,15 +60,13 @@ abstract class BotDetectorService
     public function getWrapperURL()
     {
         $url_from_bd = $this->loadWrapperURL();
-        if ( $url_from_bd ) {
-            return htmlspecialchars($url_from_bd, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        if ( $url_from_bd && $this->validateWrapperURL($url_from_bd)) {
+            return $this->htmlSpecialChars($url_from_bd);
         }
 
-        return htmlspecialchars(
-            sprintf("https://%s/%s", self::BD_DEFAULT_DOMAIN, self::BD_DEFAULT_SCRIPT_NAME),
-            ENT_QUOTES | ENT_SUBSTITUTE,
-            'UTF-8'
-        );
+        $default = sprintf("https://%s/%s", self::BD_DEFAULT_DOMAIN, self::BD_DEFAULT_SCRIPT_NAME);
+
+        return $this->htmlSpecialChars($default);
     }
 
     /**
@@ -128,4 +126,15 @@ abstract class BotDetectorService
         // 2) Validate this
         return true;
     }
+
+    /**
+     * Special function to escape a string for safe use in HTML output. Can be overridden in child classes to provide a different escaping mechanism.
+     * @param $string
+     * @return string
+     */
+    public function htmlSpecialChars($string)
+    {
+        return htmlspecialchars($string, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
 }
